@@ -52,92 +52,17 @@ The supplied local inventory lists 754 files in 172 directories, totaling approx
 
 ### 1. Model inputs (`1_input_data/`)
 
-| Directory | Contents |
-| --- | --- |
-| `clm_input/` | `drv_clmin_2004.dat`, `drv_clmin_2019.dat`, `drv_vegm.alluv2000.dat`, `drv_vegm.alluv2019.dat`, and `drv_vegp.dat`. |
-| `forcings/` | `Readme.txt`, which documents the meteorological forcing files. The forcing arrays themselves are not listed. |
-| `pfb_files/` | Depth to bedrock (DTB), subsurface indicator fields, Manning's roughness, porosity, permeability, and x/y surface slopes. Includes `sa2pfb.sh` and `sa2pfb.tcl` for format conversion. |
-
 These inputs document selected parts of the ParFlow-CLM configuration, including vegetation conditions for 2000 and 2019. They do not include complete executable configurations for all eight simulations.
 
 ### 2. Simulation outputs and processing scripts (`2_codes_and_outputs/`)
 
-| Hydro(eco)logical variable | Directory | Scenario coverage | Main processing script |
-| --- | --- | --- | --- |
-| Water table depth (WTD) | `1_WTD_daily/` | S1–S8 | `run_WTD.py` |
-| Streamflow (Q) | `2_q_new/` | S1–S8, six stations | Six station-specific Tcl scripts, `all_Calcul_q_new.sh`, `hour2day_new.py` |
-| Evapotranspiration (ET) | `3_ET/` | S1–S8 | `run_ET.py` |
-| Upward hydraulic gradient proxy | `4_1_gradient_darcy/` | S1–S3 | `7_1_run_gradient.py` |
-| Root-zone water availability (0–1 m) | `4_2_rootzone_water_availability/` | S1–S3 | `7_2_rootzone_water_availability.py` |
-| Vegetation transpiration | `4_3_veg_trans_mmday/` | S1–S3 | `7_3_run_evap.py` |
-| Sensible heat flux | `4_4_sh/` | S1–S8 | `7_4_run_sh.py` |
-| Latent heat flux | `4_5_lh/` | S1–S8 | `7_5_run_lh.py` |
-
 The WTD directory contains `S1_WTD_daily.npy` through `S8_WTD_daily.npy`. The ET directory contains `ET_daily_all1.tif` through `ET_daily_all8.tif`. Streamflow outputs include CSV, TXT, and PNG files for Shenmu, Gaojiabao, Zhaoshiyao, Hanjiamao, Hengshan, and Dianshi under each scenario.
-
-The diagnostic directories contain selected annual, flood-season, and non-flood-season spatial products and regional statistics, together with daily or annual arrays where listed. These are used to examine processes associated with the vegetation restoration and irrigation responses. The archived outputs should be used when the original model time series required by the processing scripts are unavailable.
 
 ### 3. Manuscript analyses and figure reproduction (`3_fig_codes/`)
 
 Each module contains one or more analysis scripts and selected input, intermediate, or output products. The recommended order follows the manuscript's analytical workflow.
 
-| Analysis | Directory | Main script(s) |
-| --- | --- | --- |
-| WTD evaluation | `WTD_validation/` | `1_WTD_add_GWL.py`; `1_WTD_output_quchu_0_English.py` |
-| ET evaluation | `ET_validation/` | `1_ET_diff_diff.py` |
-| Streamflow evaluation | `q_validation/` | `APCP_q_Eng.py`; `station_streamflow_metrics.py` |
-| Spatial WTD responses | `WTD_response/` | `5_WTD_difference.py` |
-| Streamflow responses | `q_response/` | `streamflow.py` |
-| Coupled ET–WTD responses and process diagnostics | `ET-WTD/` | `deltaET_deltaWTD_Eng.py`; `violin_Eng.py` |
-| Mining-related WTD responses and spatial clustering | `WTD_coal/` | `mining_hotspot_Eng.py`; `mining_WTD_cross_sections_Eng.py` |
-| Three-factor additivity analysis | `Nonlinear/` | `final_multi_complete_Eng.py` |
-| Factorial effects, sensitivity analyses, and groundwater-response classification | `Nonlinear2/` | `RC_with_groundwater_responseEng.py` |
-
-The main archived analysis products include:
-
-- **Model evaluation:** GWs_cn_1km groundwater products, TSEB-SM and GLASS ET products, station CSV files, and selected evaluation figures and statistics.
-- **Coupled ET–WTD responses:** vegetation restoration and irrigation response distributions, driver grids, annual and seasonal diagnostic tables, and quadrant and violin plot products.
-- **Mining responses:** WTD changes (S4 − S1), Getis–Ord Gi* hotspot products, mining hotspot summaries, and groundwater-elevation cross-sections at 15 selected locations.
-- **Additivity:** combined responses, linear reconstructions, and nonlinear residuals for WTD, ET, and Q, with summary statistics under `Nonlinear/Figure_4_4_2_full_three_factor3/`.
-- **Factorial attribution:** standard main and interaction effects, conditional responses, effect shares, interaction-omission RMS, metric sensitivity, and spatial reweighting diagnostics under `Nonlinear2/RC/`.
-- **Groundwater-response classification:** classification rasters, area statistics, context indicators, and Figure 16 products under `Nonlinear2/RC/4_4_2_results_standard/groundwater_response_classification/`.
-
 Precomputed outputs are retained for inspection and comparison with regenerated results.
-
-## Scenario design and interpretation
-
-The three factors are vegetation restoration (A), agricultural irrigation (B), and coal mining (C). A = 0 denotes pre-restoration vegetation conditions; A = 1 denotes post-restoration conditions. B and C indicate the absence (0) or presence (1) of irrigation and mining, respectively. All eight scenarios use the same target hydrological year.
-
-| Scenario | Factor combination (A, B, C) | Vegetation | Irrigation | Coal mining |
-| --- | --- | --- | --- | --- |
-| S1 | (1, 0, 0) | Post-restoration | Off | Off |
-| S2 | (0, 0, 0) | Pre-restoration | Off | Off |
-| S3 | (1, 1, 0) | Post-restoration | On | Off |
-| S4 | (1, 0, 1) | Post-restoration | Off | On |
-| S5 | (0, 1, 0) | Pre-restoration | On | Off |
-| S6 | (0, 0, 1) | Pre-restoration | Off | On |
-| S7 | (0, 1, 1) | Pre-restoration | On | On |
-| S8 | (1, 1, 1) | Post-restoration | On | On |
-
-### Analysis definitions
-
-The activity-specific contrasts used to examine hydrological responses under specified backgrounds are:
-
-- Vegetation restoration: S1 − S2.
-- Agricultural irrigation: S3 − S1.
-- Coal mining: S4 − S1.
-
-For the complete three-factor additivity analysis, all three first-order responses are defined relative to the common reference S2:
-
-```text
-Combined response   = S8 - S2
-Linear response     = (S1 - S2) + (S5 - S2) + (S6 - S2)
-Nonlinear residual  = Combined response - Linear response
-```
-
-Standard factorial effects are calculated across all eight scenarios using a common two-level effect scale. The three main effects (A, B, C), three two-factor interactions (AB, AC, BC), and three-factor interaction (ABC) are distinct from individual conditional contrasts and the baseline-referenced nonlinear residual. Absolute-magnitude shares describe effect magnitudes, not signed net contributions to the combined response.
-
-Positive WTD changes indicate deeper groundwater (drawdown); negative WTD changes indicate shallower groundwater. Groundwater elevation is calculated as DEM minus WTD, so its change has the opposite sign to the WTD change at a fixed DEM.
 
 ## Main file formats
 
@@ -186,19 +111,6 @@ python upload_mus_files.py restore --destination ./restored_data
 
 For a private repository, authenticate first with `gh auth login`. The script restores files to the original hierarchy and verifies their checksums. A normal `git clone` alone does not download Release assets. Keep the restored directory structure intact so that relative paths in the analysis scripts remain usable.
 
-## Reproducibility notes
-
-1. **Model reruns.** The archive provides selected model inputs, processed scenario outputs, and analysis products. Full numerical reruns additionally require the original meteorological forcings, complete scenario configurations, spin-up/restart files, and raw model outputs, as applicable. The presence of a processing script does not imply that every raw input required by it is archived.
-
-2. **Data availability and formats.** Daily WTD arrays and processed ET GeoTIFFs are provided. Daily ET NumPy arrays are not identified in this inventory; scripts requiring them may need additional data or an explicitly verified compatible input. The inventory does not list the original WTD observation table `observation_2019.csv`; the well-observation evaluation cannot be assumed to be fully reproducible from the archived grid index and gridded groundwater products alone.
-
-3. **Relative paths.** Run each script from its intended working directory. Some scripts may refer to earlier directory names or workstation/HPC-specific paths. Update the path settings to the archived locations without changing the underlying analysis definitions. For example, mining-site coordinates are listed under `3_fig_codes/ET-WTD/0_driver_csv/mine_production_selected_data.csv`; scripts expecting a copy elsewhere should be pointed to that actual file. Likewise, derived Q contrast tables under `Nonlinear/` should not be assumed to replace an original required input table without checking the relevant columns and units.
-
-4. **Spatial and temporal consistency.** Verify CRS, raster extent, grid dimensions, pixel alignment, row orientation, missing-value conventions, scenario ordering, temporal aggregation, and variable units before rerunning analyses. Use the intended Mu Us boundary and common valid-data mask for regional attribution. For mining hotspot classification, confirm that the Gi* significance raster encoding and alignment match the script settings. A generic p-value raster alone does not distinguish hot spots from cold spots.
-
-5. **Statistical reproducibility.** Preserve the factorial effect scale, masking, thresholds, and random seeds used in the analysis scripts. Where optional spatial-statistics dependencies are unavailable, do not treat an alternative diagnostic as equivalent to the intended statistical test.
-
-6. **Verification scope.** This README was prepared from the supplied file inventory and workflow documentation. File contents, variable dimensions, software versions, and complete end-to-end execution have not all been independently verified. Shell and Tcl scripts should retain LF line endings under Linux/HPC environments.
 
 ## Authors and contact
 
